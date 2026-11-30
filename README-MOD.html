@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLC for Android 3.7.1 修改版 README</title>
+</head>
+<body style="margin:0;padding:24px;background:#fafafa;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;">
+<div style="max-width:960px;margin:0 auto;background:#fff;padding:32px 40px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);">
+<h1 style="margin:8px 0 4px;font-size:28px;color:#111;">VLC for Android 3.7.1 修改版（VLC Mod）</h1>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">基于 <b>VLC for Android 3.7.1 正式版</b>（git tag `3.7.1`，commit `baeb1ed`，2026-07-14 发布）源码的定制修改版。</p>
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">适配 <b>arm64-v8a / armeabi-v7a（armhf）/ x86_64</b> 三种架构，支持 <b>Android 9 – 16</b>（minSdk 17 / targetSdk 36）。</p>
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">除本清单列出的修改外，其余代码保持原样。</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">〇、最终版总览（正式发布版 v1.0.0，2026-11-30）</h2>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;line-height:1.7;color:#333;"><b>版本</b>：v1.0.0（正式发布版，此后不再添加新功能，仅修 bug）。<br><b>应用名</b>：VLCnext；<b>包名</b>：com.ricklou.vlc（全新包名，可与官方版 / 旧定制版共存安装）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;line-height:1.7;color:#333;"><b>APK</b>：<span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">VLCnext-1.0.0-all.apk</span>，三架构合一单包（arm64-v8a / armeabi-v7a / x86_64）；MD5 <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">19ce6d53cdf7464b6ee41ee3e5b8d086</span>，约 90.2 MB；签名证书 SHA-256 <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">dd0795fc68ef95f73c3c53f45b26c940562f6c9a59b99fc5aed96dbee8de7e09</span>；包名 com.ricklou.vlc，与官方版互不冲突可同时安装。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;line-height:1.7;color:#333;"><b>交付物清单</b>：APK（三架构合一）、完整修改后源码 zip、<span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">Native-Source/</span>（vlcchan2.c 源码 + 三架构 libaudio_channel.so + 编译说明）、本文档 md/html 双版本、修改版亮点图 jpg、应用图标图、签名密钥 <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">vlcmod.keystore</span>（原始文件）+ 备份 zip + KEYSTORE-INFO、MD5.txt。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;line-height:1.7;color:#333;"><b>修改内容速览</b>：新增功能（声道切换、标题栏时间/电量、均衡器精确输入、分享/其他应用打开、完整播放统计、内嵌歌词 + .lrc 乱码修复、文件全名显示、不保存视频播放进度、音频体验强化、多语言精简）+ 10 项默认设置调整；已移除的功能不列于此。构建方法见下文「三、构建方法」。</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">---</p>
+
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">修复记录（v3.7.1.1）</h2>
+
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• **菜单全覆盖**：任何文件（含 .swf/.mid 等非标准媒体）的长按菜单与播放菜单均增加"分享"与"其他应用打开"（BaseBrowserFragment / HeaderMediaListActivity 中 CTX_SHARE + CTX_OPEN_WITH 从媒体专用改为所有文件通用）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• **多语言**：新增功能文案补全中文翻译（values-zh-rCN）：其他应用打开 / 没有找到可打开此文件的应用 / 立体声 / 左声道 / 右声道 / 已解码 / 已播放 / 丢失 / 块 / 缓冲区 / 帧 / 输入·读取 / 媒体数据大小 / 输入码率 / 解封装数据大小 / 内容码率 / 丢弃（损坏）/ 丢弃（不连续）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• **音频沉浸修复**：AudioPlayerContainerActivity.hideStatusIfNeeded 不再隐藏状态栏，音频播放器任何状态都保持状态栏可见（不影响视频播放器沉浸）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• **音频播放器状态栏避让**：AudioPlayer 展开时内容根（content_layout）顶部 padding = 状态栏高度（直接读 `status_bar_height` 资源，不依赖 insets 分发），标题/封面完整显示在状态栏下方；收起时自动清零，mini bar 顶部无空白条。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• **折叠条导航栏抬升**：AudioPlayer 收起（STATE_COLLAPSED）时整个播放器容器 `audio_player_container` 底部抬升一个导航栏高度（`navigation_bar_height` 资源兜底），进度条/控制按钮完整显示在导航栏上方。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• **展开态全屏回归**：AudioPlayer 展开（STATE_EXPANDED）时容器底部 margin 归零，播放器恢复全屏覆盖主界面 VLC 标题栏（不再露出 toolbar）。</div>
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">一、修改清单总览</h2>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">视频播放器</h3>
+<table style="border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;">
+<tr><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">功能</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">说明</th></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">声道切换</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">在"音轨"弹窗的音频轨区域新增"声道"入口，支持 立体声 / 左声道 / 右声道 切换（交互参考 OPlayer）。通过 JNI 桥接 libvlc 的 `libvlc_audio_set_channel` / `libvlc_audio_get_channel`，无需重编译 libvlc</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">标题下方显示时间与电量</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">播放器标题栏下方新增一行小字，每秒刷新显示系统时间与电池百分比（参考 OPlayer）</td></tr>
+</table>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">音频播放器</h3>
+<table style="border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;">
+<tr><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">功能</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">说明</th></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">关闭全部淡入淡出</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">VLC 本身不存在音量淡入淡出机制（自动/手动切曲、交叉、播放暂停均无），无需修改，行为即为瞬时切换</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">重采样设为最高质量</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">libvlc 参数新增 `--soxr-resampler-quality=4`（very high），配合默认 soxr 重采样器</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">音频焦点：短暂和永久变化都暂停</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">来电等 `AUDIOFOCUS_LOSS_TRANSIENT` 与 `AUDIOFOCUS_LOSS` 一律暂停；焦点恢复（GAIN）只恢复被降低的音量，**不自动恢复播放**（须手动按播放）</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">取消音频播放器沉浸</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">VLC 的沉浸（隐藏状态栏/导航栏）只存在于视频播放器，音频播放页本来就没有沉浸，无需修改，不影响视频</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">音频播放器顶部白条修复</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">展开态顶部避让由 content_layout padding 改为 progressBar marginTop：模糊封面铺满全屏直达状态栏下方，不再露出 content_layout 白色背景条</td></tr>
+</table>
+
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">注：上一曲逻辑（播放 &gt;5 秒跳回开头、5 秒内连按两次切曲）为 VLC 3.7.1 原版行为，已符合需求，保持原样。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">均衡器</h3>
+<table style="border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;">
+<tr><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">功能</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">说明</th></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">频段支持键盘输入数值</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">均衡器对话框每个频段的 dB 值标签可点击，弹出数字键盘输入精确增益（-20 ~ +20 dB），替代仅滑动调节</td></tr>
+</table>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">通用菜单</h3>
+<table style="border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;">
+<tr><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">功能</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">说明</th></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">文件菜单增加"分享"与"其他应用打开"</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">文件长按菜单（音频/视频/文件浏览器）统一增加 `CTX_SHARE` 与 `CTX_OPEN_WITH` 两项</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">播放菜单增加"分享文件"与"其他应用打开"</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">音频播放菜单、视频播放菜单统一增加"分享文件"与"其他应用打开"入口</td></tr>
+</table>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">视频信息页</h3>
+<table style="border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;">
+<tr><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">功能</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">说明</th></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">折线图下方完整统计信息（同 PC）</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">播放信息面板在码率折线图下方新增三组完整统计，0.3 秒刷新：音频（解码块/播放缓冲/丢失）、视频（解码块/显示帧/丢失）、输入（媒体大小/输入码率/解封装大小/内容码率/丢包损坏/丢包不连续）</td></tr>
+</table>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">默认设置调整（相对原版，10 项）</h3>
+<table style="border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;">
+<tr><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">设置项</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">原版默认</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">修改后默认</th></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">视频-克隆优先</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不勾选</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">视频播放-控制-启用「快放」</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不勾选</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">视频播放-控制-抓取截图</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">关闭</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">三指轻按</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">视频播放-控制-音频增强</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不勾选</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">视频播放-控制-锁定时接受传感器控制</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不勾选</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">音频-继续播放音频</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">总是</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不要（从不）</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">音频播放-控制-背景封面模糊</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不勾选</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">投屏-无线投屏</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不勾选</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">高级-优先使用 SMB v1 协议</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不勾选</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">高级-开发者偏好-详尽模式</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">不勾选</td></tr>
+</table>
+
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">"克隆优先"另在首次启动预写入 <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">enable_clone_mode=true</span>，不再每次播放弹"是否自动激活克隆"确认。</div>
+
+<div style="margin:8px 0;padding:10px 14px;background:#f4f7ff;border-left:4px solid #4a7fd4;border-radius:4px;font-size:14px;color:#444;"><b>与原版一致、并非定制改动（净变化 0）</b>：视频-使用自定义画中画弹窗、视频-匹配显示器帧率 —— 两项<b>原版默认即为不勾选</b>，中间版本曾改为勾选，后按要求回退，最终界面显示"不勾选"但不属于本版改动。</div>
+
+<div style="margin:8px 0;padding:10px 14px;background:#f4f7ff;border-left:4px solid #4a7fd4;border-radius:4px;font-size:14px;color:#444;"><b>新增设置项自带默认值（供参考）</b>：重采样和均衡器质量 = 很高（soxr 4，沿用原版硬编码行为）、混音到单声道 = 不勾选、短暂焦点变化暂停播放 = 勾选、不保存视频播放进度 = 不勾选。</div>
+
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">自动更新功能已整体移除（无设置项、永不联网检查），详见"三.十五 B"。</div>
+
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">屏幕方向：不改（保持 3.7.1 原版默认）。</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">---</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">二、具体更改了哪些代码</h2>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">1. 视频播放器</h3>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;"><b>声道切换</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/app/src/main/jniLibs/{arm64-v8a,armeabi-v7a,x86_64}/libaudio_channel.so`（新增）：JNI 桥 .so，`dlopen("libvlc.so")` + `dlsym` 调用 `libvlc_audio_set_channel` / `libvlc_audio_get_channel`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/util/AudioChannelBridge.kt`（新增）：JNI 声明 + `AudioChannel` 常量（STEREO=1 / LEFT=3 / RIGHT=4）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/PlaybackService.kt`：新增 `setAudioChannel(channel)` / `getAudioChannel()` 两个方法</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/dialogs/VideoTracksDialog.kt`：音频轨区域新增"声道"选项项，`VideoTrackOption` 枚举加 `AUDIO_CHANNEL`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt`：新增 `showAudioChannelSelector()`（立体声/左/右单选框），`showTracks()` 处理 `AUDIO_CHANNEL` 分支</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 资源：`drawable/ic_audio_channel.xml`（新增）、`strings.xml` 加 `channels/audio_channel_stereo/audio_channel_left/audio_channel_right`</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;"><b>标题下方时间与电量</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/res/layout/player_hud_right.xml`：标题 `player_overlay_title` 下方新增 `player_overlay_time_battery` TextView</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/video/VideoPlayerOverlayDelegate.kt`：新增 `clockHandler/clockRunnable/getBatteryLevel()/startClockAndBatteryUpdater()`，`setTitle()` 时启动，每秒刷新 "12:30 · 87%" 格式</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">2. 音频播放器</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/resources/src/main/java/org/videolan/resources/VLCOptions.kt`：libOptions 中 `--audio-resampler soxr` 之后新增 `--soxr-resampler-quality=4`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/util/VLCAudioFocusHelper.kt`：`AUDIOFOCUS_GAIN` 分支改为只恢复音量、不自动恢复播放（`lossTransient = false`）</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;"><b>系统栏适配（音频播放器，非沉浸式）</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `AudioPlayer.kt`：新增 `applyStatusBarPadding(expanded)`——展开态给 `content_layout` 顶部加状态栏高度 padding，收起态清零；新增 `applyContainerBottomMargin(collapsed)`——收起态把 `audio_player_container` 底部抬升到导航栏之上（`bottomInset` 为 0 时用 `navigation_bar_height` 资源兜底），展开态归零恢复全屏覆盖工具栏</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `AudioPlayerContainerActivity.kt`：`hideStatusIfNeeded()` 改为任何状态都保持状态栏可见（`show(statusBars())`，不再隐藏）；展开态不再隐藏状态栏，因此配套上述内容避让</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">3. 均衡器</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/view/EqualizerBar.kt`：新增 `onValueClick` 回调、`setValueLabelClickable()`、`formatDb()`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/dialogs/EqualizerFragmentDialog.kt`：`fillBands()` 中绑定频段标签点击；新增 `showValueInputDialog()` / `showBandValueInputDialog()`（数字键盘输入 -20~+20 dB，应用到对应频段并保存历史）</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">4. 通用菜单</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/util/ContextOption.kt`：枚举加 `CTX_OPEN_WITH`；`ContextOption.media(MediaWrapper)` 增加 `CTX_OPEN_WITH`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/util/Kextensions.kt`：新增 `suspend fun AppCompatActivity.openWith(media)`（FileProvider 授权 + ACTION_VIEW 选择器）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/dialogs/ContextSheet.kt`：渲染 `CTX_OPEN_WITH` 菜单项</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/HeaderMediaListActivity.kt`：文件项 flags 加 `CTX_OPEN_WITH`，处理分支跳 `openWith(media)`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/browser/BaseBrowserFragment.kt`：媒体项加 `CTX_SHARE` + `CTX_OPEN_WITH`，处理分支分享/打开</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/helpers/PlayerOptionsDelegate.kt`：新增 `ID_SHARE_FILE` / `ID_OPEN_WITH` 两个播放菜单项（音频+视频播放菜单），处理分支分享文件/其他应用打开</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 资源：`drawable/ic_open_with.xml`（新增）、`strings.xml` 加 `open_with/no_app_found`</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">5. 视频信息页</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/res/layout/player_hud.xml`：码率折线图 `stats_graphs` 下方新增 `stats_full_info` 容器</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/video/VideoStatsDelegate.kt`：新增 `setupFullStats()`（构建音频/视频/输入三组统计行）与 `updateFullStats(stats)`（每 tick 更新数值），在 `initPlotView()` 调用并接入 `runnable`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `strings.xml`：新增 `stat_decoded/stat_played/stat_lost/stat_blocks/stat_buffers/stat_frames/stat_input_read/stat_media_size/stat_input_bitrate/stat_demuxed_size/stat_content_bitrate/stat_dropped_corrupted/stat_dropped_discontinuity`</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">6. 默认设置</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `res/xml/preferences_video.xml`：`enable_clone_mode` 默认值 `false` → `true`；`popup_force_legacy`、`video_match_frame_rate` 保持为 `false`（<b>原版 3.7.1 默认即 `false`，这两项相对原版净变化为 0</b>）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `res/xml/preferences_video_controls.xml`：`audio_boost`、`lock_use_sensor` 默认值 → `false`；`enable_fastplay` → `true`；`screenshot_mode` → `"2"`（三指轻按）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `res/xml/preferences_audio.xml`：`audio_confirm_resume` 默认值 → `"1"`（不要/从不）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `res/xml/preferences_audio_controls.xml`：`blurred_cover_background` 默认值 → `false`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `res/xml/preferences_casting.xml`：`enable_casting` 默认值 → `false`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `res/xml/preferences_adv.xml`：`prefer_smbv1` 默认值 → `false`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/app/src/main/java/org/videolan/mobile/app/AppSetupDelegate.kt`：首次启动（未设置过该 key）预写入 `enable_clone_mode=true`，杜绝"是否自动激活克隆"弹窗；用户之后可自行修改</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/MainActivity.kt`：整块删除首次启动的自动更新检查逻辑（永不联网、永不弹窗、写死不更新）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/dialogs/WhatsNewDialog.kt`：`neverAgain`（不再提示）复选框默认勾选（注：自动更新已整体移除，该更新弹窗不再出现，此项无实际作用）</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">7. 构建配置（为三架构单包改造）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `settings.gradle`：AGP 版本改为 `9.1.1`（兼容 Gradle 9.4）；移除 `libvlcjni:libvlc` / `medialibrary` 两个本地原生模块引用，native 库改由 Maven AAR 提供</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/build.gradle`：移除 `devApi project(':libvlcjni:libvlc')` / `devApi project(':medialibrary')` 两行</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/app/build.gradle`：`defaultConfig` 增加 `ndk.abiFilters = ['arm64-v8a','armeabi-v7a','x86_64']`；`splits.abi.enable = false`（关闭 ABI 拆分，产出三架构合一 universal 单包）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `gradle.properties`：低内存构建参数（`-Xmx2g -XX:MaxMetaspaceSize=1g`、`kotlin.daemon.jvmargs=-Xmx2048m`、`org.gradle.workers.max=2`、`parallel=false`）</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">---</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">三、构建方法</h2>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">环境要求</h3>
+<table style="border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;">
+<tr><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">工具</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">版本/路径</th></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">JDK</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">17（`tools/jdk-17.0.20.1+1`）</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">Gradle</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">9.4.0（`tools/gradle-9.4.0`，或项目自带 wrapper）</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">Android SDK</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">`tools/android-sdk`（compileSdk 36 / buildTools 36.0.0）</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">NDK</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">21.4.7075529（app 模块 abiFilters 用；libvlc/medialibrary 不本地编译）</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">libvlc</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">Maven Central 自动下载 `org.videolan.android:libvlc-all:3.7.0` + `medialibrary-all:0.13.17`（首次构建联网）</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">签名</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">`tools/vlcmod.keystore`（alias/pwd：`vlcmod`/`vlcmod123`）</td></tr>
+</table>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">构建命令（universal 三架构合一，签名 release）</h3>
+<pre style="background:#f6f8fa;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px;line-height:1.5;">
+export JAVA_HOME=/path/to/jdk-17.0.20.1+1
+export PATH=$JAVA_HOME/bin:/path/to/gradle-9.4.0/bin:$PATH
+export ANDROID_HOME=/path/to/android-sdk
+export ANDROID_SDK_ROOT=$ANDROID_HOME
+
+cd vlc-android
+gradle --no-daemon :application:app:assembleSignedRelease \
+  -PkeyStoreFile=/path/to/vlcmod.keystore \
+  -Pstorealias=vlcmod \
+  -Pstorepwd=vlcmod123
+</pre>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">产物</h3>
+<pre style="background:#f6f8fa;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px;line-height:1.5;">
+application/app/build/outputs/apk/signedRelease/VLC-Android-1.0.0-all.apk（发布时重命名为 VLCnext-1.0.0-all.apk）
+</pre>
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">单包同时包含 arm64-v8a / armeabi-v7a（armhf）/ x86_64 三种 ABI，支持 Android 9–16。</p>
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">签名验证：</p>
+<pre style="background:#f6f8fa;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px;line-height:1.5;">
+$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs VLCnext-1.0.0-all.apk
+# Signer #1 certificate SHA-256: dd0795fc68ef95f73c3c53f45b26c940562f6c9a59b99fc5aed96dbee8de7e09
+</pre>
+
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">**构建中断/被杀进程时的稳妥命令**：在 8GB 内存环境反复全量构建时，进程可能在</div>
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">dex/打包（lintVital、mergeDex）阶段被系统回收。此时使用单 worker + 跳过 lintVital 重跑即可成功：</div>
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">&gt;</p>
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">```bash</div>
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">gradle --no-daemon --max-workers=1 :application:app:assembleSignedRelease \</div>
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">  -PkeyStoreFile=/path/to/vlcmod.keystore -Pstorealias=vlcmod -Pstorepwd=vlcmod123 \</div>
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">  -x lintVitalSignedRelease</div>
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">```</div>
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">&gt;</p>
+<div style="margin:8px 0;padding:10px 14px;background:#fff7ec;border-left:4px solid #ff9500;border-radius:4px;font-size:14px;color:#444;">若构建被 OOM 杀进程，删除 `/home/user/.gradle/caches/journal-1/journal-1.lock` 后重跑即可。</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">---</p>
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">三.五、v3.7.1.2 新增功能（2026-10-06）</h2>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">本轮在 v3.7.1.1 基础上新增 6 项功能（用户确认清单后实施，libvlc 层不可行项已放弃）。</p>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">功能清单</h3>
+
+<table style="border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;">
+<tr><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">#</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">功能</th><th style="border:1px solid #ddd;padding:8px;background:#fff7ec;text-align:left;">说明</th></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">1</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">轨道页 / 音频播放列表第一行显示原始文件名</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">列表主标题从媒体库标题改为原始文件名（含扩展名），如 `song.mp3`</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">2</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">音频播放列表三点菜单增加"其他应用打开"</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">播放列表项菜单与"分享"并列增加"其他应用打开"</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">3</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">设置-音频新增"短暂焦点变化暂停播放"开关</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">默认勾选；勾选=短暂焦点变化暂停，取消=仅降低音量（duck）</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">4</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">设置-高级-性能新增"重采样和均衡器质量"下拉</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">5 档：快速/低/中/高/很高（soxr 0-4），默认很高=4（原版硬编码值），界面样式同"音频输出"</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">5</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">"重采样和均衡器质量"下方新增"混音到单声道"开关</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">勾选后追加 `--audio-filter=mono`，立体声下混为单声道输出</td></tr>
+<tr><td style="border:1px solid #ddd;padding:8px;text-align:left;">6</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">音频信息页新增歌词静态显示</td><td style="border:1px solid #ddd;padding:8px;text-align:left;">音频轨列表下方显示歌词全文：mp3/flac 内嵌歌词优先 → 同目录同名 `.lrc` → 无则显示"此曲无词"</td></tr>
+</table>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">具体更改了哪些代码</h3>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">1. <b>文件名显示</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/res/layout/audio_album_track_item.xml`：`android:text="@{item.title}"` → `"@{item.fileName}"`（轨道页标题绑定原始文件名）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/res/layout/playlist_item.xml`：`android:text="@{media.title}"` → `"@{media.fileName}"`（播放列表标题绑定原始文件名）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `MediaWrapper.getFileName()` 为既有 API，未新增。</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">2. <b>播放列表菜单"其他应用打开"</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/audio/AudioPlayer.kt`：</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• import 增加 `ContextOption.CTX_OPEN_WITH` 与 `org.videolan.vlc.util.openWith`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `onPopupMenu()` 的 flags 行：`addAll(CTX_ADD_TO_PLAYLIST, CTX_SET_RINGTONE, CTX_SHARE)` → 追加 `CTX_OPEN_WITH`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `onContextAction()` 增加分支 `CTX_OPEN_WITH -&gt; lifecycleScope.launch { (requireActivity() as AppCompatActivity).openWith(playlistAdapter.getItem(position)) }`</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">3. <b>短暂焦点变化暂停播放开关</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/res/xml/preferences_audio.xml`：`audio_task_removed` 后新增 `CheckBoxPreference`（key=`pause_on_transient_focus_loss`，defaultValue=true）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/util/VLCAudioFocusHelper.kt`：`AUDIOFOCUS_LOSS_TRANSIENT` 分支改为读开关——勾选 `pausePlayback()`，未勾选 `duckPlayback()`（新增私有方法，复用原 CAN_DUCK 降 1/3 音量逻辑）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/resources/src/main/res/values/{,values-zh-rCN,values-zh-rTW}/strings.xml`：新增 `pause_on_transient_focus_loss_title/summary`（中英繁三语）</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">4. <b>重采样和均衡器质量下拉</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/res/xml/preferences_adv.xml`：`aout` 之后新增 `ListPreference`（key=`resampling_quality`，defaultValue="4"）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/resources/src/main/res/values/arrays.xml`：新增 `resampling_quality_entries`（5 项，引用字符串）/ `resampling_quality_values`（0-4）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/resources/src/main/java/org/videolan/resources/VLCOptions.kt`：`--soxr-resampler-quality=4` 硬编码改为 `"--soxr-resampler-quality=" + pref.getString("resampling_quality", "4")`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 三语字符串：`resampling_quality` 系列 + 档位名称</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">5. <b>混音到单声道开关</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/res/xml/preferences_adv.xml`：`resampling_quality` 下方新增 `CheckBoxPreference`（key=`force_mono_mix`，defaultValue=false）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/resources/src/main/java/org/videolan/resources/VLCOptions.kt`：勾选时追加 `options.add("--audio-filter=mono")`（libvlc.so 内置 mono filter，已验证支持）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 三语字符串：`force_mono_mix_title/summary`</div>
+
+<p style="margin:6px 0;font-size:14px;line-height:1.7;color:#333;">6. <b>音频信息页歌词</b></p>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/src/org/videolan/vlc/gui/InfoActivity.kt`：</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• onCreate 中：`item.type == MediaWrapper.TYPE_AUDIO` 时显示歌词区（IO 线程加载，主线程 setText），否则隐藏</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 新增 `loadLyrics()`：内嵌 → 同目录同名 `.lrc` → null（显示"此曲无词"）；`readLrcFile()` 读 `同目录/同名.lrc`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 新增 `application/vlc-android/src/org/videolan/vlc/util/LyricsUtils.kt`：纯 Java 实现的歌词解析器——</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• MP3：ID3v2.3/2.4 `USLT` 帧（ISO-8859-1 / UTF-8 / UTF-16 带/不带 BOM，含 unsynchronisation 还原）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• FLAC：Vorbis-comment `LYRICS` 键（大小写不敏感）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 最多扫描文件前 2MB</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `application/vlc-android/res/layout/info_activity.xml`：轨道 RecyclerView（`@+id/list`）下方新增歌词 `TextView`（`@+id/lyrics_text`），list 底部约束改为 `toTopOf=lyrics_text`，歌词区默认 gone（仅音频显示）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 三语字符串：`no_lyrics`（英文 No lyrics for this song / 简中 此曲无词 / 繁中 此曲無詞）</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">说明</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 歌词显示格式：lrc 内容逐行原样显示（含 `[mm:ss]` 时间戳与歌词文字），不做时间同步，静态展示全文。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• flac 内嵌歌词读取依赖文件本身带 LYRICS 标签；无内嵌时自动回退同目录 `.lrc`。</div>
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">三.六、v3.7.1.3 Bug 修复（2026-10-06）</h2>
+<div style="margin:4px 0;font-size:14px;color:#444;">用户实测 v3.7.1.2 后上报 7 个问题（含 2 个"功能不生效"），本轮全部修复并重新构建。APK MD5 见 `MD5.txt`。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">A. 信息页 lrc 歌词中文乱码</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 原因：`readLrcFile()` 用 `readText()` 按 UTF-8 直读，用户 lrc 为 GBK/GB2312 编码 → 中文全乱码（英文正常）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 修改：`application/vlc-android/src/org/videolan/vlc/gui/InfoActivity.kt` — `readLrcFile()` 改为 `readBytes()` → 先严格 UTF-8 解码（成功且不含 `\uFFFD` 替换符则用之），否则回退 <b>GB18030</b>（兼容 GBK/GB2312 全字符集）；新增 `import java.nio.charset.Charset`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 影响：内嵌歌词（ID3 USLT 按帧内编码字段、FLAC Vorbis 为 UTF-8）不受影响。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">B. 专辑曲目列表双行：文件全名 + 曲目时长</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 修改：`AudioAlbumTracksAdapter.kt` 第 122 行 `getMediaSubtitle`（原"时长-歌手"混合）→ `if (item.length &gt; 0) Tools.millisToText(item.length) else null`；新增 `org.videolan.medialibrary.Tools` import</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">C. 音频浏览器"轨道"标签页双行：文件全名 + 曲目时长</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 修改：`AudioBrowserAdapter.kt` `onBindViewHolder` 的 MediaWrapper 分支、仅对 `MediaItemViewHolder`（TYPE_MEDIA/"轨道"tab）生效 — 第一行 `binding.title.text = item.fileName`，第二行 `binding.subtitle.text = Tools.millisToText(item.length)`（无时长则 GONE）；新增 `Tools` import</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 影响：布局未改，专辑/艺术家/流派/播放列表 tab 保持原信息。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">D. 底部播放进度条只要一行文件全名</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `AudioMediaSwitcher.kt`：非章节分支标题 `service.title` → `service.currentMediaWrapper?.fileName ?: service.title`（mini 条与展开页共用，一处生效）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `HeaderMediaSwitcher.kt`（mini 条）：`artistView.visibility = GONE`</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• `CoverMediaSwitcher.kt`（展开页）：`artistView.visibility = GONE`</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">E. 播放列表第二行只有时间</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 修改：`PlaylistAdapter.kt` 第 131 行 → `if (media.length &gt; 0L) Tools.millisToText(media.length) else null`（无时长自动隐藏该行）；新增 `Tools` import</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">F. 重采样质量 / 混音到单声道"不生效" → 重启机制</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 原因（libvlc.so strings 验证）：参数有效（含 mono 滤镜模块与 soxr 重采样器），但 libvlc 选项在播放服务启动时一次性快照，运行中改设置不作用于已启动实例。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 修改：`PreferencesAdvanced.kt` `onSharedPreferenceChanged` 增加 `"resampling_quality", "force_mono_mix"` 分支 → `restartLibVLC()` + `UiTools.restartDialog(requireActivity())`（复刻 midi 音色库选择后的"重启 VLC / 稍后"模式）</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">G. flac 内嵌歌词不显示 → 双路解析 + 键扩展</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 原因 1：带 ID3v2 前缀的 FLAC（mp3→flac 常见）被误判为 MP3，解析完 ID3（无 USLT）直接返回空，未解析 FLAC Vorbis 歌词块；原因 2：歌词键只匹配 `LYRICS`，常见工具写 `UNSYNCEDLYRICS`/`SYNCEDLYRICS`。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 修改：`LyricsUtils.kt` — `readEmbeddedLyrics()` 双路解析（ID3 USLT + 按 `id3End()` 跳过标签、`findFlacMarker()` 找到 `fLaC` 继续解析 Vorbis）；`parseFlacLyrics` 起始偏移参数化；歌词键扩展为 `LYRICS`/`UNSYNCEDLYRICS`/`SYNCEDLYRICS`（忽略大小写）；移除 `detectFormat` 与格式常量</div>
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">三.七、v3.7.1.4 功能与修复（2026-10-07）</h2>
+<div style="margin:4px 0;font-size:14px;color:#444;">本轮主线：<b>集成真正的 MediaInfoLib 原生库</b>（mpv / VLC 桌面版同款引擎），信息页"详细信息"显示 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">inform()</span> 完整原始文本（不删减）；同时修复 flac/mp3 内嵌歌词乱码/不显示、轨道 tab 文件名仍非全名、信息页布局、视频菜单入口等遗留问题。APK MD5 见 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MD5.txt</span>。</div>
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">H. 内嵌歌词深水区修复（flac/mp3 乱码、不显示）——根因实锤</h3>
+<div style="margin:4px 0;font-size:14px;color:#444;">用 3 个用户实测文件（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">_Overture - William_Tell_.flac</span>、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">(萨克斯音乐) - 茉莉花.flac</span>、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">(未知唱片集)-饭思思 - 蜜雪冰城(正式版).mp3</span>）逐字节核对，找到两处解析 bug：</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• <b>G1 FLAC 元数据块长度是 3 字节</b>：旧代码用 4 字节大端读块长，<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">(萨克斯音乐) - 茉莉花.flac</span> 第二块 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">00 00 22</span>（=34）被读成 8720 → 块边界错乱 → Vorbis 歌词块永远找不到。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• <b>G2 mp3 USLT UTF-16 描述符终止后只跳 1 字节应为 2</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">蜜雪冰城(正式版).mp3</span> 的 USLT <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">enc=1</span>（UTF-16），payload = <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">01 "XXX" 00 00 FF FE [正文]</span>，旧代码起点落在 BOM 的 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">FF</span> 上 → 整段字节序错乱 → 乱码。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• <b>修改</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">application/vlc-android/src/org/videolan/vlc/util/LyricsUtils.kt</span></div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - 新增 3 字节 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">flacBlockLength()</span> 读 FLAC 元数据块长</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - USLT / TXXX 的 UTF-16 分支正文起点改为 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">descEnd + 2</span></div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - 新增 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">TXXX:lyrics</span> 帧兼容</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - 新增 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">decodeLatin1OrCjk()</span>：ISO-8859-1 标签但实为 GBK 的中文稿件用 GB18030 兜底</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - 新增 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">import java.nio.charset.Charset</span></div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• <b>验证</b>：修复后 3 个文件的内嵌歌词（UTF-8 中文 FLAC LYRICS、UTF-16 中文 mp3 USLT）全部正确解析。</div>
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">I. 轨道 tab 文件名仍非全名 → 异步绑定覆盖修复</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• <b>原因</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">audio_browser_item.xml</span> / <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">audio_browser_card_item.xml</span> 的 title/subtitle 用 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">vlc:asyncText="@{item.title}"</span> / <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">@{item}</span> <b>异步绑定</b>，执行晚于 onBindViewHolder 的代码赋值 → 把"文件全名+时长"覆盖回"媒体标题+专辑-歌手"；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">.mid</span> 因无元数据（标题=文件名、description 空自动 GONE）碰巧正常。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• <b>修改</b>（4 个文件）：</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  1. <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">application/vlc-android/res/layout/audio_browser_item.xml</span>、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">audio_browser_card_item.xml</span>：title/subtitle 移除 asyncText/placeholder 绑定（subtitle 默认 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">visibility="gone"</span> 防艺术家行闪烁）</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  2. <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">application/vlc-android/src/org/videolan/vlc/gui/audio/AudioBrowserAdapter.kt</span>：onBind 扩展为同时覆盖 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MediaItemViewHolder</span>（列表）与 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MediaItemCardViewHolder</span>（卡片），第一行 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">item.fullFileName()</span>、第二行 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">Tools.millisToText(item.length)</span></div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  3. 新增 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">application/vlc-android/src/org/videolan/vlc/util/MediaWrapperExt.kt</span>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">fun MediaWrapper.fullFileName()</span>（file:// 取 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">uri.lastPathSegment</span>，否则 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">fileName</span>）</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 专辑曲目列表无需改——<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MediaWrapper.getFileName()</span> 本身即 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">uri.lastPathSegment</span>（文件全名），其布局同步绑定 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">item.fileName</span> 不冲突。</div>
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">J. 信息页标题 + 歌词（MediaInfo 已移除）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>布局</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">application/vlc-android/res/layout/info_activity.xml</span>——音频信息页两个大标题（18sp bold）：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">track_info_title</span>（音频轨信息）、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics_title</span>（歌词）；顺序链：音频轨信息标题 → 轨道列表 → 歌词标题 → 歌词正文 → 页面底部；视频页歌词区 GONE，只显示轨道信息。歌词正文 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics_text</span> 与音频轨参数文字同样式。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>代码</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">InfoActivity.kt</span> 歌词标题/正文同步显隐（仅音频）；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">LyricsUtils</span> 纯 Java 解析（mp3 ID3 USLT / flac Vorbis LYRICS / 同目录 .lrc，GB18030 回退），不依赖任何原生库。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>说明</b>：v3.7.1.4 曾集成 MediaInfoLib 显示"详细信息"，经多轮 Android 16 兼容修复后用户决定<b>整体移除</b>（见章节 V），信息页回归"轨道信息 + 歌词"两级结构。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">K. 视频播放器菜单新增"文件信息"</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• <b>修改</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">application/vlc-android/src/org/videolan/vlc/gui/helpers/PlayerOptionsDelegate.kt</span></div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - 新增 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ID_FILE_INFO = 26L</span>；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">setup()</span> 视频分支 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ID_VIDEO_STATS</span> 后追加 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PlayerOption(ID_FILE_INFO, R.drawable.ic_information, R.string.file_information)</span></div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">when(id)</span> 新增分支：取当前播放媒体 → <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">Intent(activity, InfoActivity::class.java)</span> + <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">putExtra(TAG_ITEM, media)</span> 跳转信息页</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - 新增 import：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">org.videolan.resources.TAG_ITEM</span>、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">org.videolan.vlc.gui.InfoActivity</span></div>
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">L. 多语言（中 / 英 / 繁）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">application/resources/src/main/res/values/strings.xml</span>（英文）、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">values-zh-rCN/strings.xml</span>（中文）、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">values-zh-rTW/strings.xml</span>（繁体）新增：</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">track_information</span>：Track information / 音频轨信息 / 音訊軌資訊</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics</span>：Lyrics / 歌词 / 歌詞</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">detailed_information</span>：Detailed information / 详细信息 / 詳細資訊</div>
+<div style="margin:4px 0;font-size:14px;color:#444;">  - <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">file_information</span>：File information / 文件信息 / 檔案資訊</div>
+
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">三.八、v3.7.1.5 信息页修复（2026-10-07）</h2>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">本轮修复文件信息页 4 个验收问题：部分文件不显示音频轨/字幕轨、部分音频轨被挡住、"歌词"与原有信息间隔过大、"详细信息"被挤出屏幕无法读取。APK MD5 见 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MD5.txt</span>。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">R. 轨道保持 VLC 原有（libvlc）解析（最终口径）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>最终决定</b>：音频轨/视频轨/字幕轨<b>不改动</b>，维持官方 VLC 原有行为（libvlc <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">IMedia.parse()</span> + <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">getAllTracks()</span> 展示）。曾尝试改用 MediaInfoLib 结构化轨道，按用户要求整体回滚——轨道数据源、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MediaInfoAdapter</span>、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">InfoModel.parseTracks</span> 全部恢复 v3.7.1.4 原样，<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MediaInfoTrackReader.kt</span> 已删除。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">S. 布局修复（轨道挤压 / 间距过大 / 详细信息不可见）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>原因</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">info_activity.xml</span> 中轨道 RecyclerView <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">@+id/list</span> 高度为 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">0dp</span>（上下约束 Top=track_info_title、Bottom=lyrics_title），ConstraintLayout 强行拉满——轨道只有 1 条时，歌词标题被推到屏幕中下段、歌词与"音频轨信息"之间出现大段空白、"详细信息"整段被挤出屏幕。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>修改</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">info_activity.xml</span>——<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">list</span> 高度 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">0dp</span> → <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">wrap_content</span>（内容多高就多高，歌词标题紧贴轨道列表）。间距因此统一：轨道信息标题/歌词标题/详细信息标题三者 marginTop 均为 24dp（音频页"歌词与原有信息间隔 = 歌词与详细信息间隔"；视频页"详细信息与原有内容间隔"同理）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>效果</b>：歌词/详细信息回到可读位置；页面整体高度由内容决定，NestedScrollView 正常滚动。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">T. 歌词支持 content:// 打开方式（Android 16 修复，MediaInfo 部分已随库移除）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>歌词修复（保留）</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">LyricsUtils</span> 新增 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">readEmbeddedLyrics(InputStream)</span> 重载；对 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">content://</span> 走 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">openInputStream</span> 读流解析（SAF 打开方式下 mp3 USLT / flac Vorbis 内嵌歌词同样可用），整体 try/catch，页面不闪退。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>MediaInfo 部分（已移除）</b>：原 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">loadMediaInfo()</span> 的 OpenFd 修复随 MediaInfoLib 整体删除（见章节 V）。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">U. Android 16（16KB 页）支持：libaudio_channel 重编对齐</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>根因</b>：Android 15/16 的 16KB 页设备<b>拒绝加载 4KB 对齐的 .so</b>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">dlopen</span> 失败）。此前 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">libaudio_channel.so</span> 用 NDK r21 默认链接为 4KB 对齐（LOAD Align=0x1000）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>修改</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">libaudio_channel.so</span>（声道切换桥接）NDK clang 重编三 ABI，加 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">-Wl,-z,max-page-size=16384</span>，LOAD Align=0x4000（16KB）；<b>向后兼容 4KB 设备</b>（0x4000 是 0x1000 的整数倍）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>效果</b>：Android 16（16KB 页）设备上声道切换功能正常；4KB 设备行为不变。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>注</b>：原本轮还含 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">libmediainfo.so</span> 16KB 对齐重编，随 MediaInfo 整体移除（见章节 V），不再需要。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">V. 删掉 MediaInfo 支持（最终版，2026-10-07）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>决定</b>：按用户要求将 MediaInfoLib（"详细信息"功能）<b>删干净</b>，信息页恢复不依赖 MediaInfo 的状态。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>删除内容</b>：</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;">1. <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">jniLibs/{arm64-v8a,armeabi-v7a,x86_64}/libmediainfo.so</span>（3 个，约 30 MB）；</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;">2. <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">net/mediaarea/mediainfo/MediaInfo.kt</span>（JNI 封装整包）；</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;">3. <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">InfoActivity.kt</span>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">loadMediaInfo()</span>、MediaInfo/ParcelFileDescriptor import、onCreate 中 report 加载块；</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;">4. <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">info_activity.xml</span>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">detail_title</span> + <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">mediainfo_text</span>，<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics_text</span> 底部约束改回 parent；</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;">5. 三语 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">detailed_information</span> 字符串；</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;">6. <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">tools/mediainfo-src/</span>、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">tools/mediainfo-out/</span>、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">tools/mediainfo-out-16k/</span>、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">tools/mediainfo/</span> 及两个 build 脚本。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>保留</b>：轨道信息维持 VLC 原版 libvlc 解析；歌词（LyricsUtils 纯 Java）；视频播放器菜单"文件信息"入口（跳转信息页，不再有"详细信息"区块）；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">libaudio_channel.so</span>（16KB 对齐）；三语 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">track_information / lyrics / file_information / no_lyrics</span>。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>APK 体积</b>：105.2 MB → 93.6 MB。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">三.九、v3.7.1.7 文件全名与分享修复（2026-10-07）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>背景</b>：三点弹窗与"分享轨道信息"的文本仍是元数据标题（如 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">Overture - William Tell</span>），要求统一显示原始文件名（含扩展名）；分享/信息图标统一用 VLC 自带（"其他应用打开"图标不改动）；"开始记录日志"崩溃加兜底。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>A. 三点弹窗标题 → 文件全名</b>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ContextSheet.kt</span>）：弹窗标题由 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">media.title</span> 改为 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">media.fullFileName()</span>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MediaWrapper</span> 条目显示原始文件名含扩展名，如 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">_Overture - William_Tell_.flac</span>）；专辑/艺人/播放列表等非文件条目保持原标题。新增 import <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">org.videolan.vlc.util.fullFileName</span>。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>B. 分享轨道信息文本 → 文件全名</b>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PlayerOptionsDelegate.kt</span> <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ID_SHARE</span> 分支）："正在欣赏 {标题} · {专辑} · {艺人}"中标题改为 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">media.fullFileName()</span>，分享内容显示完整文件名。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>C. 分享/信息图标核对</b>（VLC 自带，无代码改动）：分享轨道信息 = <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ic_share</span>、分享 = <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ic_share</span>、文件信息 = <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ic_information</span>，均维持不变；<b>"其他应用打开"图标不改动</b>（保持 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ic_open_with</span>，自定义 drawable 一并保留）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>D. "开始记录日志"崩溃兜底</b>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">DebugLogService.kt</span>）：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">start()</span> 整体 try/catch（失败时 Log.w + 安全停止 + 回调 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MSG_STOPPED</span>，按钮自动恢复）；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">stop()</span> 加 null 保护与 try/catch；新增 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">TAG = "VLC/DebugLogService"</span>。崩溃真因定位需抓一次崩溃栈。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>已知未决</b>：VCD 光盘 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">.dat</span> 文件"打不开 / 个别被当成音频"未处理（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MediaUtils</span> 与官方一致，需用户提供打开 .dat 的日志 / 错误截图后再修）。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">三.十、v3.7.1.8 分享清理 / 视频信息页还原 / 播放进度开关 / 语言裁剪（2026-10-07）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>A. 分享轨道信息 → 只显示"正在欣赏 {文件全名}"</b>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PlayerOptionsDelegate.kt</span> <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">ID_SHARE</span> 分支）：删除专辑 / 艺人拼接，只保留 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">media.fullFileName()</span>，分享文本 = <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">正在欣赏 (萨克斯音乐)-茉莉花.flac</span>。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>B. 视频信息页恢复官方默认</b>：根因——<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">track_info_title</span> 原绑定 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">item.itemType == MediaLibraryItem.TYPE_MEDIA</span>，而 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MediaWrapper.getItemType()</span> 恒返回 32，导致视频页也显示"音频轨信息"标题；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">list</span> 的 bottom 约束指向 GONE 的歌词标题导致列表被拉伸成大片空白。改动：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">info_activity.xml</span> 标题默认 gone、删除 list bottom 约束；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">InfoActivity.kt</span> 用 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">item.type == MediaWrapper.TYPE_AUDIO</span> 控制标题仅音频显示。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>C. 设置新增"不保存视频播放进度"开关</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">preferences.xml</span>「历史」分类最上方（"播放历史"上面），key=<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">no_video_resume</span> 默认不勾选；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PlaylistManager.kt</span> 视频进度保存跳过（音频不受影响）；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">VideoPlayerActivity.kt</span> 媒体库 / 外部视频两处恢复进度均跳过。勾选可绕开 DAT 闪退疑点。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>D. "详尽模式"默认不勾选</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">preferences_adv.xml</span> / <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">preferences_dev.xml</span> 两处 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">enable_verbose_mode</span> 默认值改 false；繁体标题 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">Verbose</span> → <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">詳盡模式</span>。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>E. 语言裁剪</b>：删除 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">application/resources/src/main/res/</span> 下 74 个语言目录，仅保留 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">values / values-zh-rCN / values-zh-rTW</span>；新建 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">values-zh-rSG</span>（复制简体）→ zh-SG 显示简体；配置限定符目录全部保留。今后字符串同步 4 份。APK 93.6 → 90.2 MB。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">三.十一、v3.7.1.9 忘掉播放进度 / 删媒体权限 / 引导页两选项 / 信息页标题间距（2026-10-07）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>A. "不保存视频播放进度" → 开启后"忘掉"旧进度</b>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">VideoPlayerActivity.kt</span>）：① 外部视频恢复点——无论开关，恢复时一律把 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">VIDEO_RESUME_TIME</span> 写回 -1（一次性消费并忘掉），开关开启时不作为起点；② 媒体库视频恢复点——开关开启时把 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">media.time</span> 清零，再次播放与全新文件一致。保存侧（v3.7.1.8 已做）不动。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>B. 删掉系统权限"照片和视频""音乐和音频"</b>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">AndroidManifest.xml</span>）：删除 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">READ_MEDIA_AUDIO / READ_MEDIA_VIDEO / READ_MEDIA_IMAGES</span> 声明。Android 13+ 读写判断以"完整访问权限（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">isExternalStorageManager()</span>）"为主，功能不受影响。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>C. 首次引导页：删掉"仅有常规媒体权限"选项</b>（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">onboarding_permission.xml</span> + <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">OnboardingPermissionFragment.kt</span>）：删除 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">permMedia</span> 卡片与全部相关代码，<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">permNone</span> 与 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">permAll</span> 两端重新约束居中；完整访问权限保持默认选中。MEDIA 相关代码成为不可达（枚举 / drawable 保留供 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PermissionListDialog</span> 使用）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>D. 信息页：大标题改名 + 两组间距统一</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">track_information</span> 四语同步——简 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">音频轨信息→音频轨</span>、繁 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">音訊軌資訊→音訊軌</span>、英 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">Track information→Audio tracks</span>、zh-rSG 同步简体；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics_title</span> marginTop 24→8dp（歌词↔列表 = 大标题↔列表 8dp）、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics_text</span> marginTop 8→4dp（歌词↔正文 = 小节↔详情 4dp）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>E. 多语言同步</b>：本轮唯一改动字符串 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">track_information</span> 已同步 4 份。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">三.十二、v3.7.1.10 修复：歌词间距 / 进度未忘净 / 开关重启对话框（2026-10-07）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>D1. 歌词间距未生效 → 根因修复</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">info_activity.xml</span> 歌词区原为双向互链（<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics_title.bottom→lyrics_text.top</span> + <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics_text.top→lyrics_title.bottom</span> + <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">lyrics_text.bottom→parent</span>），ConstraintLayout 视为隐式 spread 链把剩余空间均分到间隙，marginTop 失效。改为纯单向约束：歌词标题紧贴列表 8dp、正文紧贴标题 4dp。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>A1. 进度"没忘干净" → 两处遗漏</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">VideoPlayerActivity.kt</span> 的 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">savedTime</span> 恢复（旋转/后台恢复仍续播）与退出时 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">VIDEO_RESUME_TIME</span> 写回均未受开关控制。已补：恢复跳过 + 保存强制写 -1。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>F. 开关 → 弹重启对话框</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PreferencesFragment.kt</span> 新增 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">"no_video_resume"</span> 分支——立即 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">VLCInstance.restart() + restartMediaPlayer()</span> 并弹"重启 VLC？"对话框（与混音到单声道完全一致）。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">三.十三、v3.7.1.11 修复：重复音频轨大标题 / 播放列表补"其他应用打开" / 去掉 TV 自动检测 / TV 界面设置置灰（2026-10-07）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>A. 删除重复"音频轨"大标题</b>：删除 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">track_info_title</span> 节点，轨道列表直接接文件信息下方（marginTop 24dp），音频信息页不再出现两个"音频轨"字样。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>B. 播放列表三点菜单补"其他应用打开"</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">VideoPlayerActivity</span> 播放列表菜单 flags 加 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">CTX_OPEN_WITH</span>，点击调 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">openWith</span> 打开系统"打开方式"。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>C. 去掉自动检测 TV 模式</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">AndroidDevices.isAndroidTv</span> 恒 false、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">hasToForceTV()</span> 恒 false、<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">StartActivity.showTvUi()</span> 不再自动判断，永不自动进入 TV 界面。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>D. TV 界面设置置灰</b>：设置-界面"Android TV 界面"开关 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">enabled=false</span> 灰色不可改，提示"此版本不支持TV界面"；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">showTvUi()</span> 恒 false 写死。四语同步。</div>
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">三.十四、v3.7.1.12 最终版收尾：权限项彻底清理 + 两处默认值调整（2026-10-08）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>A. 设置-权限对话框彻底删除"仅有常规媒体权限"</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">dialog_permissions.xml</span> 删除"仅有常规媒体权限"单选行及音频/视频图标；<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PermissionListDialog.kt</span> 清理全部引用，只剩"无访问权限 / 完整访问权限"两项。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>B. 音频-继续播放音频 → 默认"不要"</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">preferences_audio.xml</span> <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">audio_confirm_resume</span> 默认值 <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">"0"</span>（总是）→ <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">"1"</span>（不要/从不）。相对原版净变化 0→1（中间版本曾设为 "2" 要求确认，最终定为 "1"）。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;"><b>C. 视频-匹配显示器帧率 → 回到原版默认（不勾选）</b>：<span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">preferences_video.xml</span> <span style="font-family:Consolas,Menlo,monospace;font-size:13px;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">video_match_frame_rate</span> 由中间版本的 true 回退为 false。<b>原版 3.7.1 默认即为 false</b>，本项相对原版净变化为 0，仅撤销中间版本改动。</div>
+
+
+
+<h3 style="margin:28px 0 12px;font-size:18px;border-bottom:2px solid #ff9500;padding-bottom:6px;color:#222;">三.十五、v1.0.0 品牌改名与更新移除（2026-11-30）</h3>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;line-height:1.7;color:#333;"><b>A. 全新品牌 VLCnext</b></div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;line-height:1.7;color:#333;">• 根 <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">build.gradle</span>：<span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">appId</span> → com.ricklou.vlc（全新包名，与官方版可共存安装）；<span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">versionName</span> → 1.0.0（versionCode 不变）。</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;line-height:1.7;color:#333;">• <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">strings.xml</span>：<span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">app_name</span> → VLCnext；<span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">app_name_full</span> → "VLC for Android Next"（en / zh-rCN / zh-rTW / zh-rSG 四语同步）。</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;line-height:1.7;color:#333;">• <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">res/raw/authors.json</span>：作者列表末尾新增 <b>RickLou</b>（共 31 人）。</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;line-height:1.7;color:#333;">• <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PlaybackService.kt</span>：媒体会话广播 package extra → com.ricklou.vlc。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;line-height:1.7;color:#333;"><b>B. 移除更新相关设置项并写死不更新</b></div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;line-height:1.7;color:#333;">• <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">preferences_adv.xml</span>：删除「安装每日构建版」（nightly_install）与「自动更新」（show_update）两个入口。</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;line-height:1.7;color:#333;">• <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">MainActivity.kt</span>：整块删除首次启动自动更新检查（AutoUpdate.clean / checkUpdate / UpdateDialog），永不联网检查更新。</div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;line-height:1.7;color:#333;">• <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">PreferencesAdvanced.kt</span>（手机 + TV）：删除 nightly_install 分支及相关 import。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;line-height:1.7;color:#333;"><b>C. 默认设置调整（撤销中间版本改动）</b></div>
+<div style="margin:4px 0;padding-left:32px;font-size:14px;line-height:1.7;color:#333;">• <span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">preferences_video.xml</span>：<span style="font-family:Consolas,Menlo,monospace;background:#f4f4f4;padding:1px 4px;border-radius:3px;color:#c7254e;">popup_force_legacy</span>（使用自定义画中画弹窗）由中间版本的 true 回退为 false（使用系统画中画）。<b>原版 3.7.1 默认即为 false</b>，本项相对原版净变化为 0。</div>
+<h2 style="margin:32px 0 12px;font-size:22px;color:#111;">四、备注</h2>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 本修改版基于官方 **3.7.1 正式版** tag，不含 3.7.2 Beta 及后续测试版功能。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 未修改 libvlc 原生库本身（使用官方预编译 AAR），声道切换通过 dlopen/dlsym 运行时桥接，无需本地编译 C 库。</div>
+<div style="margin:4px 0;padding-left:16px;font-size:14px;">• 均衡器 0.5 dB 步进等其余设置未做改动，保持 VLC 官方行为。</div>
+
+</div>
+</body>
+</html>
